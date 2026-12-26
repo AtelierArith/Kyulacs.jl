@@ -45,20 +45,15 @@ jobs:
       - uses: julia-actions/julia-runtest@v1
   docs:
     name: Documentation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-      - run: pip3 install qulacs qulacsvis
-      - name: Use the configured Python for PyCall
-        run: echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
-      - uses: julia-actions/setup-julia@v3
-        with:
-          version: '1.6'
-      - uses: julia-actions/julia-buildpkg@v1
-      - uses: julia-actions/julia-docdeploy@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/documentation.yml
+  publish-docs:
+    name: Publish documentation
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    permissions:
+      contents: write
+    uses: ./.github/workflows/documentation.yml
+    secrets:
+      DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
