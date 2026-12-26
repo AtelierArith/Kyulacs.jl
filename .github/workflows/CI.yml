@@ -32,8 +32,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.8'
+          python-version: '3.11'
       - run: pip3 install qulacs qulacsvis dataclasses_json scipy
+      - name: Use the configured Python for PyCall
+        run: echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -48,8 +50,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.8'
+          python-version: '3.11'
       - run: pip3 install qulacs qulacsvis
+      - name: Use the configured Python for PyCall
+        run: echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - uses: julia-actions/setup-julia@v3
         with:
           version: '1.6'
